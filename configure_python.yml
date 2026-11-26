@@ -1,0 +1,22 @@
+---
+- name: Configure Python environment for Ansible
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Ensure python3 and python3-pip are installed
+      apt:
+        name:
+          - python3
+          - python3-pip
+          - python3-apt # apt 모듈 사용에 필수
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Ensure python is symlinked to python3 if not already
+      ansible.builtin.command:
+        cmd: update-alternatives --install /usr/bin/python python /usr/bin/python3 100
+      changed_when: false # 태스크 레벨
+      failed_when: false # 태스크 레벨
+      when: ansible_os_family == "Debian" and not (ansible_facts['symlinks']['/usr/bin/python'] is defined and '/usr/bin/python3' in ansible_facts['symlinks']['/usr/bin/python'])

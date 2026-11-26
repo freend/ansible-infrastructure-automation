@@ -1,0 +1,28 @@
+plugin: amazon.aws.aws_ec2
+regions:
+  - ap-northeast-2
+
+# 1. 필터링: 실행 중이면서, 특정 태그가 있는 인스턴스만 가져오기
+# 아래 'tag:Name' 부분에 관리하고 싶은 인스턴스들의 이름 패턴을 넣으세요.
+# 만약 모든 일반 서버 이름에 'prod'나 'dev'가 들어간다면 'prod*' 식으로 쓸 수 있습니다.
+filters:
+  instance-state-name: [ 'running' ]
+  # Name 태그가 있는 인스턴스의 이름을 기준으로 그룹화합니다.
+  tag-key: 
+    - "Name" 
+
+# 2. 그룹화 및 제외 (JinJa2 표현식 사용)
+# 인벤토리에는 올라오되, 'eks'가 들어간 태그를 가진 놈들은 특정 그룹에 넣지 않습니다.
+keyed_groups:
+  - key: ec2_tags.Name
+    separator: ""
+
+# --- 접속 설정 추가 (핵심) ---
+compose:
+  # 1. 접속 계정 설정 (Ubuntu 이미지라면 'ubuntu')
+  ansible_user: "'ubuntu'"
+  # 2. SSH 키 파일 경로 (실제 .pem 파일 경로로 수정하세요)
+  ansible_ssh_private_key_file: "~/.ssh/example-key.pem"
+hostnames:
+  - private-ip-address          # 사설 IP 사용 시 우선순위 설정
+  #- network-interface.association.public-ip  # 공인 IP 사용 시

@@ -1,0 +1,24 @@
+---
+- name: Ubuntu 서버에 SSM Agent 설치 (Snap 방식)
+  hosts: all
+  become: yes
+  tasks:
+    - name: 기존 Snap 버전 SSM Agent 설치 확인 및 설치
+      community.general.snap:
+        name: amazon-ssm-agent
+        state: present
+        classic: yes
+
+    - name: SSM Agent 서비스 시작 (Snap 서비스명 기준)
+      systemd:
+        name: snap.amazon-ssm-agent.amazon-ssm-agent.service
+        state: started
+        enabled: yes
+
+    - name: 서비스 상태 최종 확인
+      shell: snap services amazon-ssm-agent
+      register: snap_result
+
+    - name: 결과 출력
+      debug:
+        var: snap_result.stdout

@@ -1,0 +1,37 @@
+---
+- name: Check SSM Agent status on webservers
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Check SystemD SSM Agent status (amazon-ssm-agent.service)
+      ansible.builtin.command:
+        cmd: systemctl is-active amazon-ssm-agent.service
+      register: ssm_agent_active_systemd
+      ignore_errors: true
+      changed_when: false
+
+    - name: Check Snapd SSM Agent status (snap.amazon-ssm-agent.amazon-ssm-agent.service)
+      ansible.builtin.command:
+        cmd: systemctl is-active snap.amazon-ssm-agent.amazon-ssm-agent.service
+      register: ssm_agent_active_snapd
+      ignore_errors: true
+      changed_when: false
+
+    - name: Display comprehensive SSM Agent Status
+      debug:
+        msg: |
+          SSM Agent Status on {{ inventory_hostname }}:
+          - SystemD Service (amazon-ssm-agent.service):
+            Status: {{ ssm_agent_active_systemd.stdout | default('inactive') }}
+            Error: {{ ssm_agent_active_systemd.stderr | default('None') }}
+            Command Exit Code: {{ ssm_agent_active_systemd.rc }}
+            Command Output: {{ ssm_agent_active_systemd.stdout | default('N/A') }}
+
+          - Snapd Service (snap.amazon-ssm-agent.amazon-ssm-agent.service):
+            Status: {{ ssm_agent_active_snapd.stdout | default('inactive') }}
+            Error: {{ ssm_agent_active_snapd.stderr | default('None') }}
+            Command Exit Code: {{ ssm_agent_active_snapd.rc }}
+            Command Output: {{ ssm_agent_active_snapd.stdout | default('N/A') }}
+
+          Overall SSM Agent Presence: {{ 'Present and Active' if ssm_agent_active_systemd.rc == 0 or ssm_agent_active_snapd.rc == 0 else 'Not Found or Inactive' }}

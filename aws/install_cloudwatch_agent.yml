@@ -1,0 +1,35 @@
+---
+- name: Install and configure CloudWatch Agent
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Download CloudWatch Agent package (Ubuntu/Debian) using wget
+      command: wget -q -O /tmp/amazon-cloudwatch-agent.deb https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+      args:
+        creates: /tmp/amazon-cloudwatch-agent.deb
+      when: ansible_os_family == "Debian"
+
+    - name: Install CloudWatch Agent
+      apt:
+        deb: /tmp/amazon-cloudwatch-agent.deb
+        state: present
+      when: ansible_os_family == "Debian"
+
+    - name: Create CloudWatch Agent config directory
+      file:
+        path: /opt/aws/amazon-cloudwatch-agent/etc
+        state: directory
+        mode: '0755'
+
+    - name: Deploy CloudWatch Agent configuration template
+      template:
+        src: amazon-cloudwatch-agent.json.j2
+        dest: /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Apply CloudWatch Agent configuration and start service
+      command: /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json -s
+      changed_when: true

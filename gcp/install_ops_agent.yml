@@ -1,0 +1,41 @@
+---
+- name: Install or Update Google Cloud Ops Agent
+  hosts: all
+  become: yes
+  tasks:
+    - name: Download the Ops Agent repository script
+      get_url:
+        url: https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh
+        dest: /tmp/add-google-cloud-ops-agent-repo.sh
+        mode: '0755'
+
+    - name: Run the repository setup script
+      command: bash /tmp/add-google-cloud-ops-agent-repo.sh --also-install
+      # removed the 'creates' arg so it runs and ensures repo is setup/agent is installed
+
+    - name: Ensure google-cloud-ops-agent is latest version (Ubuntu/Debian)
+      apt:
+        name: google-cloud-ops-agent
+        state: latest
+        update_cache: yes
+
+    - name: Configure Ops Agent to collect various logs (Syslog, Nginx, Apache, Tomcat, Docker)
+      template:
+        src: ops_agent_config.yaml.j2
+        dest: /etc/google-cloud-ops-agent/config.yaml
+        owner: root
+        group: root
+        mode: '0644'
+      notify: restart ops agent
+
+    - name: Ensure google-cloud-ops-agent is running and enabled
+      systemd:
+        name: google-cloud-ops-agent
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: restart ops agent
+      systemd:
+        name: google-cloud-ops-agent
+        state: restarted

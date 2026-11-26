@@ -1,0 +1,18 @@
+plugin: google.cloud.gcp_compute
+projects:
+  - your-gcp-project-id # 여기에 실제 GCP 프로젝트 ID를 넣으세요
+auth_kind: application
+# service_account_file: ~/.config/gcloud/service-account.example.json
+
+# 실행 중인 인스턴스만 필터링
+filters:
+  - status = RUNNING
+
+# 변수 설정 (AWS에서 했던 것과 비슷함)
+compose:
+  ansible_user: "'ubuntu'"  # GCP Ubuntu 이미지 기본 계정
+  ansible_ssh_private_key_file: "~/.ssh/example-key.pem" # GCP용 SSH 키 경로
+  ansible_host: networkInterfaces[0].networkIP # 프라이빗 IP 사용 시
+# 호스트 이름을 인스턴스 이름으로 표시하고 싶을 때
+hostnames:
+  - name

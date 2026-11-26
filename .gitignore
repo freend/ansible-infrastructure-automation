@@ -1,0 +1,26 @@
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+.vault-password
+.vault-password-*
+**/credentials/
+**/service-account*.json
+**/*-key.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local inventories and generated inventories
+**/ansible_hosts.yml
+inventories/*local*.yml
+inventories/*local*.yaml
+
+# Ansible and Python artifacts
+*.retry
+.ansible/
+__pycache__/
+*.py[cod]
+.venv/
+venv/

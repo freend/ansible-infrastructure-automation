@@ -1,0 +1,57 @@
+{
+  "agent": {
+    "metrics_collection_interval": 60,
+    "run_as_user": "root"
+  },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {
+            "file_path": "/var/log/syslog",
+            "log_group_name": "/aws/ec2/{{ inventory_hostname }}/syslog",
+            "log_stream_name": "{instance_id}",
+            "timezone": "Local",
+            "timestamp_format": "%b %d %H:%M:%S",
+            "multi_line_start_pattern": "{timestamp_format}"
+          },
+          {
+            "file_path": "/var/log/auth.log",
+            "log_group_name": "/aws/ec2/{{ inventory_hostname }}/auth",
+            "log_stream_name": "{instance_id}",
+            "timezone": "Local",
+            "timestamp_format": "%b %d %H:%M:%S",
+            "multi_line_start_pattern": "{timestamp_format}"
+          },
+          {
+            "file_path": "/var/lib/docker/containers/*/*.log",
+            "log_group_name": "/aws/ec2/{{ inventory_hostname }}/docker",
+            "log_stream_name": "{instance_id}",
+            "timezone": "UTC",
+            "timestamp_format": "%Y-%m-%dT%H:%M:%S.%f%z"
+          }
+        ]
+      }
+    }
+  },
+  "metrics": {
+    "metrics_collected": {
+      "disk": {
+        "measurement": [
+          "used_percent",
+          "total"
+        ],
+        "metrics_collection_interval": 60,
+        "resources": [
+          "*"
+        ]
+      },
+      "mem": {
+        "measurement": [
+          "mem_used_percent"
+        ],
+        "metrics_collection_interval": 60
+      }
+    }
+  }
+}

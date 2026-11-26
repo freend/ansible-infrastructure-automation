@@ -1,0 +1,67 @@
+logging:
+  receivers:
+    system_logs:
+      type: files
+      include_paths:
+        - /var/log/syslog
+        - /var/log/auth.log
+    nginx_logs:
+      type: files
+      include_paths:
+        - /var/log/nginx/*.log
+    apache_logs:
+      type: files
+      include_paths:
+        - /var/log/apache2/*.log
+        - /var/log/httpd/*.log
+    tomcat_logs:
+      type: files
+      include_paths:
+        - /var/log/tomcat*/*.log
+        - /opt/tomcat/logs/*.log
+    docker_logs:
+      type: files
+      include_paths:
+        - /var/lib/docker/containers/*/*.log
+  processors:
+    parse_docker:
+      type: parse_json
+      field: message
+      time_key: time
+      time_format: "%Y-%m-%dT%H:%M:%S.%LZ"
+    extract_docker_message:
+      type: modify_fields
+      fields:
+        message:
+          move_from: jsonPayload.log
+    extract_container_id:
+      type: modify_fields
+      fields:
+        "labels.container_id":
+          copy_from: agent.log_file_path
+  service:
+    pipelines:
+      default_pipeline:
+        receivers:
+          - system_logs
+          - nginx_logs
+          - apache_logs
+          - tomcat_logs
+      docker_pipeline:
+        receivers:
+          - docker_logs
+        processors:
+          - parse_docker
+          - extract_docker_message
+          - extract_container_id
+
+metrics:
+  receivers:
+    hostmetrics:
+      type: hostmetrics
+      collection_interval: 60s
+  service:
+    pipelines:
+      default_pipeline:
+        receivers:
+          - hostmetrics

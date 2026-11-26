@@ -1,0 +1,14 @@
+all:
+  vars:
+    ansible_user: ubuntu
+  children:
+    api:
+      hosts:
+        api-01:
+          ansible_host: 192.0.2.10
+          ansible_ssh_private_key_file: ~/.ssh/example-key.pem
+    web:
+      hosts:
+        web-01:
+          ansible_host: 192.0.2.11
+          ansible_ssh_private_key_file: ~/.ssh/example-key.pem
